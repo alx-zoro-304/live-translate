@@ -211745,6 +211745,9 @@
       t1.entered = false;
       t1.translatedText = t1.sourceText = "";
       t1.speechMessage = t1.translationError = null;
+      t1.aiSuggestions = A._setArrayType([], type$.JSArray_String);
+      t1.aiReplyError = null;
+      t1.isGeneratingAiReplies = false;
       ++t1._listeningSession;
       t1.isListening = false;
       t2 = t1._app_controller$_speech;
@@ -211869,7 +211872,7 @@
                 throw A.wrapException(B.AiReplyException_GEMINI_API_KEY_MISSING);
               $prompt = B.JSArray_methods.join$1(A._setArrayType(["You are the reply assistant of a live Arabic/English translation app.", "The current conversation context is: " + context, "Suggest 3 natural replies suitable for this context.", "Write the replies in " + language.nativeName + ".", "Each reply must be a single short sentence.", 'Return ONLY a JSON array of strings, for example: ["\u0645\u0631\u062d\u0628\u0627\u064b", "\u0643\u064a\u0641 \u062d\u0627\u0644\u0643\u061f"].'], type$.JSArray_String), " ");
               t2 = type$.String;
-              uri = A._Uri__makeHttpUri("https", "generativelanguage.googleapis.com", "/v1beta/models/gemini-2.0-flash:generateContent", A.LinkedHashMap_LinkedHashMap$_literal(["key", t1], t2, t2));
+              uri = A._Uri__makeHttpUri("https", "generativelanguage.googleapis.com", "/v1beta/models/gemini-3.1-flash-lite:generateContent", A.LinkedHashMap_LinkedHashMap$_literal(["key", t1], t2, t2));
               t1 = A.LinkedHashMap_LinkedHashMap$_literal(["content-type", "application/json"], t2, t2);
               t3 = type$.dynamic;
               t4 = type$.JSArray_Map_String_dynamic;
@@ -212171,15 +212174,15 @@
               break;
             case 7:
               // then
-              $async$self._speechInitialized = true;
               $async$goto = 9;
               return A._asyncAwait($async$self._speech.initialize$2$onError$onStatus(new A.SpeechService_startListening_closure(onError), new A.SpeechService_startListening_closure0(onDone)), $async$startListening$4$language$onDone$onError$onResult);
             case 9:
               // returning from await.
-              $async$self._speechAvailable = $async$result;
+              $async$self._speechInitialized = $async$self._speechAvailable = $async$result;
             case 8:
               // join
               if (!$async$self._speechAvailable) {
+                $async$self._speechInitialized = false;
                 $async$returnValue = B.SpeechStartResult_2;
                 // goto return
                 $async$goto = 1;
@@ -213105,6 +213108,9 @@
               $async$self.sourceText = $async$self.translatedText;
               $async$self.translatedText = "";
               $async$self.translationError = null;
+              $async$self.aiSuggestions = A._setArrayType([], type$.JSArray_String);
+              $async$self.aiReplyError = null;
+              $async$self.isGeneratingAiReplies = false;
               $async$self.notifyListeners$0();
               $async$goto = 2;
               return A._asyncAwait($async$self._persistSettings$0(), $async$swapLanguages$0);
@@ -213335,6 +213341,7 @@
               // Function start
               $async$self.isGeneratingAiReplies = true;
               $async$self.aiReplyError = null;
+              $async$self.aiSuggestions = A._setArrayType([], type$.JSArray_String);
               $async$self.notifyListeners$0();
               $async$handler = 3;
               $async$goto = 6;
@@ -213437,8 +213444,7 @@
     _failTranslation$1$commit(commit) {
       var _this = this;
       _this.isTranslating = false;
-      if (commit)
-        _this.translatedText = "";
+      _this._lastLiveResult = _this._lastLiveSource = _this.translatedText = "";
       _this.translationError = "\u062a\u0639\u0630\u0631 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u062e\u062f\u0645\u0629 \u0627\u0644\u062a\u0631\u062c\u0645\u0629. \u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0625\u0646\u062a\u0631\u0646\u062a \u0648\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.";
       _this.notifyListeners$0();
     },
@@ -213492,6 +213498,10 @@
               $async$self.isListening = true;
               $async$self.translatedText = $async$self.sourceText = "";
               $async$self.speechMessage = $async$self.translationError = null;
+              $async$self.aiSuggestions = A._setArrayType([], type$.JSArray_String);
+              $async$self.aiReplyError = null;
+              $async$self.isGeneratingAiReplies = false;
+              $async$self._lastLiveResult = $async$self._lastLiveSource = "";
               $async$self.notifyListeners$0();
               $async$goto = 9;
               return A._asyncAwait($async$self._app_controller$_speech.startListening$4$language$onDone$onError$onResult($async$self.source, new A.AppController_toggleListening_closure($async$self, t1), new A.AppController_toggleListening_closure0($async$self, t1), new A.AppController_toggleListening_closure1($async$self, t1)), $async$toggleListening$0);
